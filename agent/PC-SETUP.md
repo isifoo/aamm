@@ -43,7 +43,7 @@ Use `sendWhatsApp` from the WhatsApp Sender folder. Send one test line and ask t
 ## 6. Job alert, after Chat watch has run well for a week
 
 - Fill the `jobs` rule set on the Agent tab with the real criteria from `Daily-Jobs/search-config.json` and `Daily-Jobs/AGENT.md`, with the owner.
-- Change step 7 of `Daily-Jobs/AGENT.md`: instead of the calendar event, run steps 1 and 6 to 10 of this engine with the rule set `jobs`. Links go first in the message, as the layout says.
+- Change step 7 of `Daily-Jobs/AGENT.md`: instead of the calendar event, run steps 1 and 6 to 11 of this engine with the rule set `jobs`. Links go first in the message, as the layout says.
 - Keep the calendar event for the first week of WhatsApp, then remove it when the owner says so.
 
 ## 7. Cloud stand-in, last

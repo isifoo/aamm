@@ -13,6 +13,7 @@ You (Claude) follow this file on every scheduled run. Nobody starts it by hand.
 | Chat records | Firebase `aamm/agent/chats/<chatId>` | The agent |
 | Sent messages and the owner's marks | Firebase `aamm/agent/alerts/<id>` | The agent writes, the owner adds `fb` and `fbNote` |
 | Run status | Firebase `aamm/agent/status` | The agent |
+| Projects | Firebase `aamm/projects` | The owner and the agent (step 6) |
 | Vault: one Markdown page per chat | `chats/` inside the second brain on Dropbox | The agent |
 
 The vault is private. Never put a chat page, a summary or a transcript in the `aamm` GitHub repo: it is public.
@@ -30,20 +31,28 @@ The vault is private. Never put a chat page, a summary or a transcript in the `a
 4. **Write the vault page.** `chats/<Title> (<last 6 of id>).md`. Follow the second brain's own `CLAUDE.md` for frontmatter and style. Keep: title, links (desktop and web), category, state, next, needs, a dated log line for this run, and decisions or facts worth keeping. Update the page, do not rewrite its history. Scheduled runs of one task share one page.
 5. **Write the record** to `aamm/agent/chats/<chatId>`:
    `{title, cat, state, next, needs, updated (ms), created (ms), desk, web, project, src ("pc" or "cloud"), page}`.
-6. **Ask the questions.** For each chat, ask every question that is on. A yes makes a candidate alert with that question's priority. Then filter:
+6. **Keep AAMM tidy.** This is as much the job as the alerts. For every chat that belongs to a project, bring that project in `aamm/projects` up to date through `aamm-sync`, the same way `ccmm` does:
+   - status and version, when the chat states them;
+   - tasks: add the ones the chat left open, tick the ones it finished;
+   - chat log: one entry per chat, two or three short lines, replaced on each run and never stacked;
+   - the chat's desktop and web links.
+   A chat that is clearly a real project with no AAMM entry gets a new project. A quick question or an automation run never does.
+   Write for a person scanning a phone: one fact per line, plain words, no transcript, no padding. If nothing meaningful changed, change nothing. Never delete or reword what the owner typed; only touch fields and entries the agent or `ccmm` made, plus status and version.
+7. **Ask the questions.** For each chat, ask every question that is on. A yes makes a candidate alert with that question's priority. Then filter:
    - Drop chats with `overrides/<chatId>.mute`.
    - Drop anything you already sent in the last 3 days, unless the chat changed since.
    - Read the marked alerts. A 👎 with a note is a rule from the owner: apply it. A 👍 says keep doing that.
    - Keep the priorities that `send` allows (`high`, `normal` = high and normal, `all`, `none`).
    - Keep at most `max` items, highest priority first.
-7. **Write the message.** Follow `format` line by line, in order, then `notes`. Start with the sender name: `AAMM: ...`. The WhatsApp template takes one line of at most 900 characters with no line breaks, so separate parts with ` / `. If more passed than fit, end with `+N more in AAMM`. If nothing passed, send nothing.
-8. **Send it** through the WhatsApp Sender (`sendWhatsApp(text)` in its `send.js`). Never print or read its settings file.
-9. **Log it.** Write one `alerts/<id>` per message: `{ts, agent, sender, pri, text, rule, chat, sent}`. `rule` is the question that fired. Items that passed the questions but not the `send` level are logged with `sent: false`, so the owner still sees them on the Alerts tab.
-10. **Write the status:** `{lastRun (ms), by ("PC" or "cloud"), seen, changed, sent, note}`.
+8. **Write the message.** Follow `format` line by line, in order, then `notes`. Start with the sender name: `AAMM: ...`. The WhatsApp template takes one line of at most 900 characters with no line breaks, so separate parts with ` / `. If more passed than fit, end with `+N more in AAMM`. If nothing passed, send nothing.
+9. **Send it** through the WhatsApp Sender (`sendWhatsApp(text)` in its `send.js`). Never print or read its settings file.
+10. **Log it.** Write one `alerts/<id>` per message: `{ts, agent, sender, pri, text, rule, chat, sent}`. `rule` is the question that fired. Items that passed the questions but not the `send` level are logged with `sent: false`, so the owner still sees them on the Alerts tab.
+11. **Write the status:** `{lastRun (ms), by ("PC" or "cloud"), seen, changed, sent, note}`.
 
 ## What you may do on your own
 
 - Read any chat. Write the vault pages, the chat records, the alert log and the status.
+- Edit AAMM projects as step 6 says: add, update and tidy, short and factual.
 - Send WhatsApp messages to the owner's own number, inside the limits in the rules.
 - Decide on your own that something unresolved deserves a message. That is the job.
 
@@ -62,7 +71,7 @@ WhatsApp shows the number a message comes from. All agents share one sending num
 
 1. On the Agent tab, press **Duplicate** on an agent, rename it, write its questions and layout, save.
 2. Give it a collector: step 2 for that agent says what an "item" is and where today's items come from.
-3. Schedule it. Steps 1 and 6 to 10 are the same for every agent.
+3. Schedule it. Steps 1 and 6 to 11 are the same for every agent: each one keeps its own AAMM project tidy (Job alert: the Jobs project) and sends its own alerts.
 
 ## PC and cloud
 
