@@ -10,6 +10,14 @@ Open `index.html` in a browser, or use the hosted copy on GitHub Pages. It is on
 - Access is private. You sign in with the owner account, and the database rules only let that account read or write, so the data stays locked even though the page is public.
 - Views: Table, Grid, Board, Timeline, Dashboard. Group by status, priority, tag or category.
 
+## Agent tab
+The **Agent** view (v27) is the control panel for the agents that watch my Claude chats and message me.
+- **Overview**: every Claude chat, sorted by the agent into categories (Needs you, Unresolved, Active, Parked, Automation runs, Ended). Automation runs and Ended stay out of the main view. I can move a chat to another category or mute its alerts; my choice wins.
+- **Rules**: the categories and, per agent, a list of yes-or-no questions with a priority, the sender name, how much goes to WhatsApp, and the message layout. The agents read these at the start of every run.
+- **Alerts**: every message sent, with Useful / Not useful and a note. The agents read the marks.
+
+The data is in Firebase under `aamm/agent`. The run procedure is `agent/AGENT.md`; the one-time PC setup is `agent/PC-SETUP.md`. The chat vault itself is private and lives on Dropbox, never in this repo.
+
 ## Editing
 Everything is in `index.html`. Edit the file, commit, and push to `main`. GitHub Pages rebuilds in about a minute.
 
