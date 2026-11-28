@@ -277,6 +277,55 @@ dialog.dlg::backdrop{background:transparent}
 .crow{display:grid;grid-template-columns:1fr 1fr;gap:6px;flex-wrap:nowrap}
 .crow .btn{flex:none;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:6px 9px}
 .crow .btn.dis{display:block;opacity:.3;pointer-events:none}
+
+/* ---------- Agent view ---------- */
+#agentView{padding:14px 16px 60px;max-width:1100px;margin:0 auto}
+.agstat{background:var(--panel2);border-radius:10px;padding:10px 14px;font-size:13px;color:var(--dim);margin-bottom:12px}
+.agstat b{color:var(--text)}
+.agtabs{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.agtabs .tin{flex:1;min-width:140px;max-width:280px}
+.agchips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.agchips .chip{border-color:var(--c,var(--line))}
+.agchips .chip.on{background:var(--c,var(--accent));color:#fff;border-color:var(--c,var(--accent))}
+.agchips .chip.off{opacity:.6;border-style:dashed}
+.agsec{margin-bottom:18px}
+.agsec>h3{margin:0 0 8px;font-size:14px;color:var(--c);display:flex;gap:6px;align-items:baseline}
+.agr{border:1px solid var(--line);border-left:4px solid var(--c,var(--line));border-radius:10px;padding:10px 12px;margin-bottom:8px;background:var(--panel)}
+.agt{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.agt b{font-size:14px}
+.agt small{color:var(--dim);font-size:11px}
+.agn{margin-top:4px;font-size:13px;font-weight:600;color:#e2445c}
+.ags{margin-top:4px;font-size:13px}
+.agx{margin-top:2px;font-size:12px;color:var(--dim)}
+.aga{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px;font-size:12px;color:var(--dim)}
+.aga .btn{padding:4px 10px;font-size:12px;text-decoration:none;color:var(--text)}
+.aga select{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:4px 6px;font-size:12px}
+.aga label{display:flex;gap:4px;align-items:center}
+.agc{border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:16px;background:var(--panel)}
+.agc>h3{margin:0 0 4px;font-size:15px}
+.agc>p{margin:0 0 12px;font-size:12px;color:var(--dim)}
+.agh{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.agh .rowin{flex:1;min-width:140px;font-weight:600}
+.sw{display:flex;gap:5px;align-items:center;font-size:12px;white-space:nowrap}
+.agq{display:flex;gap:6px;align-items:center;margin-bottom:6px}
+.agq .rowin{flex:1;min-width:0}
+.agq select{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 6px;flex:none}
+.agq .ux{background:none;border:none;color:var(--dim);flex:none}
+.agq select,.agq input[type=checkbox],.agq input[type=color],.sw input{width:auto}
+.agq input[type=color]{width:34px}
+.agq input[type=color]{width:34px;height:34px;padding:0;border:1px solid var(--line);border-radius:6px;background:none;flex:none}
+.agsave{position:sticky;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:10px 0;display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:12px;color:var(--dim)}
+.agsave.dirty span{color:#fdab3d;font-weight:600}
+.agal{border-bottom:1px solid var(--line);padding:10px 0}
+.agal p{margin:4px 0 6px;font-size:13px;white-space:pre-wrap}
+.agal .btn.on{border-color:var(--accent);background:var(--accent);color:#fff}
+@media (max-width:700px){
+  #viewSeg{flex-wrap:wrap}
+  #viewSeg button{flex:1 1 30%}
+  .agq{flex-wrap:wrap}
+  .agq .rowin{flex:1 1 45%}
+  .agcat .rowin{flex:1 1 100%}
+}
 </style>
 </head>
 <body>
@@ -285,7 +334,7 @@ dialog.dlg::backdrop{background:transparent}
   <h1>AAMM<small id="ver"></small></h1>
   <input id="search" class="tin" placeholder="Search... ( / )">
   <div class="seg" id="viewSeg">
-    <button data-v="table">&#9776; Table</button><button data-v="grid">&#9638; Grid</button><button data-v="board">&#9707; Board</button><button data-v="timeline">&#9645; Timeline</button><button data-v="dash">&#9684; Dashboard</button>
+    <button data-v="table">&#9776; Table</button><button data-v="grid">&#9638; Grid</button><button data-v="board">&#9707; Board</button><button data-v="timeline">&#9645; Timeline</button><button data-v="dash">&#9684; Dashboard</button><button data-v="agent" title="Chats overview, alert rules and sent messages">&#10022; Agent</button>
   </div>
   <select id="groupSel" class="tsel" title="Group into sections">
     <option value="status">Group: Status</option>
@@ -320,6 +369,7 @@ dialog.dlg::backdrop{background:transparent}
 </header>
 <div id="chips"></div>
 <main id="grid"></main>
+<main id="agentView" class="hidden"></main>
 
 <!-- project popup -->
 <section id="dlg" class="dlg">
@@ -388,7 +438,7 @@ dialog.dlg::backdrop{background:transparent}
 <div id="toast" class="hidden"></div>
 
 <script>
-const APP_VERSION='v26';
+const APP_VERSION='v27';
 const FB_CFG={
   apiKey:"AIzaSyAtG1gnSkQ3rMA3umOg1BtEX_tvkcubjso",
   authDomain:"aamm-ab017.firebaseapp.com",
@@ -547,7 +597,7 @@ async function initFirebase(){
     auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(()=>{});
     auth.onAuthStateChanged(u=>{
       if(u){
-        authed=true; $('loginModal').classList.add('hidden');
+        authed=true; $('loginModal').classList.add('hidden'); agListen();
         sref.on('value',snap=>{
           const v=snap.val();
           if(v){
@@ -566,7 +616,7 @@ async function initFirebase(){
           setDot('on'); render();
         },err=>{setDot('off');const u=auth&&auth.currentUser;toast('Cloud read failed: '+err.message+(/permission/i.test(err.message)&&u?' — You are signed in as '+u.email+' with UID '+u.uid+'. Your Firebase rules must name this exact UID.':''),14000);});
       }else{
-        authed=false; if(ref)ref.off(); if(sref)sref.off(); setDot('off'); $('loginModal').classList.remove('hidden');
+        authed=false; if(ref)ref.off(); if(sref)sref.off(); agStop(); setDot('off'); $('loginModal').classList.remove('hidden');
       }
     });
   }catch(e){setDot('off'); toast('Offline: using local cache');}
@@ -635,6 +685,10 @@ function render(){
   $('colWrap').classList.toggle('hidden',prefs.view!=='table');
   $('tlZoom').classList.toggle('hidden',prefs.view!=='timeline');
   $('sizeWrap').classList.toggle('hidden',!['grid','board'].includes(prefs.view));
+  const agv=prefs.view==='agent';
+  ['grid','chips','search','groupSel','sort','tagSel','catSel','catQuick','stQuick','priSel','count','addBtn'].forEach(i=>$(i).classList.toggle('hidden',agv));
+  $('agentView').classList.toggle('hidden',!agv);
+  if(agv){ if(!agTyping())renderAgent(); return; }
   const counts={}; Object.values(projects).forEach(p=>counts[p.status]=(counts[p.status]||0)+1);
   const qf=prefs.qf||{};
   $('chips').innerHTML=STATUSES.map(s=>`<span class="chip ${prefs.filter.includes(s.id)?'on':''}" data-st="${s.id}" style="--c:${s.color}">${s.icon} ${esc(s.label)}<span class="n">${counts[s.id]||0}</span></span>`).join('')
@@ -1373,6 +1427,209 @@ $('catReset').onclick=()=>{ if(confirm('Reset categories to the defaults?')){cat
 $('catClose').onclick=()=>$('catModal').classList.add('hidden');
 $('catBtn').onclick=()=>{$('ioModal').classList.add('hidden');catPick=-1;renderCats();$('catModal').classList.remove('hidden');};
 $('catSel').onchange=e=>{prefs.cat=e.target.value;savePrefs();render();};
+
+/* ---------- Agent view ----------
+   The watching agents (on the PC, with a cloud stand-in) keep three things under aamm/agent in Firebase:
+     rules      what you edit on the Rules tab; the agents read it at the start of every run
+     chats      one record per Claude chat: category, current state, next step, what it needs from you
+     alerts     every message an agent sent, with your Useful / Not useful mark, which the agents read back
+     overrides  your own corrections from the Overview tab (category, mute); they win over the agent
+     status     when the agents last ran
+   The page only writes rules, overrides and alert marks. See agent/AGENT.md for what the agents do with them. */
+const AG_LS='aamm_agent_v1';
+const AG_PRI=[['high','High'],['normal','Normal'],['low','Low']];
+const AG_SEND=[['high','High only'],['normal','High and Normal'],['all','Everything'],['none','Nothing (AAMM only)']];
+function agDefaults(){return {
+  categories:[
+    {id:'needs',label:'Needs you',color:'#e2445c',show:true,test:'The chat stopped on a question, an approval or a test that only I can do.'},
+    {id:'open',label:'Unresolved',color:'#fdab3d',show:true,test:'Work stopped part way: a bug not fixed, a file not saved, a promised step not done. Nobody is waiting on a specific answer.'},
+    {id:'active',label:'Active project',color:'#0073ea',show:true,test:'A real project that moved in the last 14 days and has nothing stuck.'},
+    {id:'parked',label:'Parked',color:'#a25ddc',show:true,test:'A real project with no activity for 14 days or more and nothing stuck.'},
+    {id:'auto',label:'Automation runs',color:'#579bfc',show:false,test:'A scheduled or MCP task run (morning briefing, daily jobs, this agent). One record per task, not one per run.'},
+    {id:'done',label:'Ended',color:'#9aa0b0',show:false,test:'A simple question that was answered, or a one-off task that finished. Nothing left to do.'}
+  ],
+  agents:{
+    chats:{ord:0,on:true,name:'Chat watch',sender:'AAMM',time:'07:40',send:'high',max:5,
+      scope:'Every Claude Code chat on the PC and in the cloud that changed since the last run.',
+      questions:[
+        {id:'q1',on:true,pri:'high',q:'Is a chat waiting on my answer, approval or test for more than 1 day?'},
+        {id:'q2',on:true,pri:'high',q:'Did something fail or break that I have not been told about (a scheduled run, a deploy, a send)?'},
+        {id:'q3',on:true,pri:'high',q:'Is a deadline or an expiry less than 7 days away?'},
+        {id:'q4',on:true,pri:'normal',q:'Was work left unfinished with no next step agreed (not saved, not pushed, not tested)?'},
+        {id:'q5',on:true,pri:'low',q:'Has an active project not moved for 14 days?'},
+        {id:'q6',on:true,pri:'low',q:'Did a chat finish something worth knowing (a new version, a live link)?'}
+      ],
+      format:'One line: how many things need me\nThe items, most urgent first, each with the chat name and what I must do\nOne line: what got finished since yesterday',
+      notes:'Short and plain. Skip the message when nothing passes the questions.'},
+    jobs:{ord:1,on:false,name:'Job alert',sender:'Jobs',time:'08:13',send:'normal',max:5,
+      scope:'The new jobs found by the daily job search.',
+      questions:[
+        {id:'j1',on:true,pri:'high',q:'Is it a strong match for my top criteria and posted in the last 3 days?'},
+        {id:'j2',on:true,pri:'normal',q:'Is it a fair match that is worth one look?'},
+        {id:'j3',on:true,pri:'low',q:'Is it a weak match that I should only see on the dashboard?'}
+      ],
+      format:'Links to the new jobs on top, best first\nOne line per job: role, company, why it fits\nOne line: what was filtered out and why',
+      notes:'Draft. Replace these questions with the real criteria before turning it on.'}
+  }
+};}
+const agArr=x=>Array.isArray(x)?x.filter(Boolean):x&&typeof x==='object'?Object.values(x).filter(Boolean):[];
+function agNorm(r){
+  const d=agDefaults(); if(!r||typeof r!=='object')return d;
+  const cs=agArr(r.categories).filter(c=>c.id).map(c=>({id:String(c.id),label:c.label||c.id,color:c.color||'#9aa0b0',show:c.show!==false,test:c.test||''}));
+  const ags={};
+  Object.entries(r.agents||{}).forEach(([id,a],i)=>{ if(!a||typeof a!=='object')return;
+    ags[id]={ord:+a.ord||i,on:!!a.on,name:a.name||id,sender:a.sender||'',time:a.time||'08:00',send:AG_SEND.some(s=>s[0]===a.send)?a.send:'high',max:+a.max||5,scope:a.scope||'',
+      questions:agArr(a.questions).map(q=>({id:q.id||uid(),on:q.on!==false,pri:AG_PRI.some(p=>p[0]===q.pri)?q.pri:'normal',q:q.q||''})),format:a.format||'',notes:a.notes||''};
+  });
+  return {categories:cs.length?cs:d.categories,agents:Object.keys(ags).length?ags:d.agents};
+}
+let agent={rules:null,chats:{},alerts:{},overrides:{},status:null};
+try{Object.assign(agent,JSON.parse(localStorage.getItem(AG_LS)||'{}'));}catch(e){}
+let agRef=null,agErr='',agTab='overview',agDraft=null,agDirty=false,agCat='',agQ='';
+function agTyping(){const a=document.activeElement;return !!(a&&$('agentView').contains(a)&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName));}
+function agListen(){
+  if(!db||agRef)return;
+  agRef=db.ref('aamm/agent');
+  agRef.on('value',snap=>{
+    const v=snap.val()||{}; agErr='';
+    agent={rules:v.rules||null,chats:v.chats||{},alerts:v.alerts||{},overrides:v.overrides||{},status:v.status||null};
+    try{localStorage.setItem(AG_LS,JSON.stringify(agent));}catch(e){}
+    if(prefs.view!=='agent')return;
+    if(agTyping()||(agTab==='rules'&&agDirty))return;      // never pull the page out from under an edit
+    if(agTab==='rules')agDraft=null;
+    renderAgent();
+  },err=>{agErr=err.message; if(prefs.view==='agent')renderAgent();});
+}
+function agStop(){ if(agRef){agRef.off();agRef=null;} }
+const agCats=()=>agNorm(agent.rules).categories;
+function agCatOf(id,c,cats){const o=(agent.overrides||{})[id]; const k=(o&&o.cat)||c.cat; return cats.some(x=>x.id===k)?k:(cats.some(x=>x.id==='active')?'active':cats[0].id);}
+function agAgents(r){return Object.entries(r.agents).sort((a,b)=>a[1].ord-b[1].ord);}
+
+function renderAgent(){
+  const el=$('agentView'), st=agent.status;
+  const stat=agErr?`<b>Could not read the agent data:</b> ${esc(agErr)}. The database rules must let your account read and write <code>aamm/agent</code>.`
+    :st&&st.lastRun?`<b>Last run ${esc(ago(+st.lastRun))}</b>${st.by?' on the '+esc(st.by):''}${st.seen!=null?' · '+(+st.seen)+' chats read':''}${st.changed!=null?' · '+(+st.changed)+' updated':''}${st.sent!=null?' · '+(+st.sent)+' alerts sent':''}${st.note?' · '+esc(st.note):''}`
+    :'<b>The agent has not run yet.</b> The rules you save here are what it reads on its first run. Setup steps are in <code>agent/PC-SETUP.md</code> in the repo.';
+  const nA=Object.keys(agent.alerts||{}).length;
+  el.innerHTML=`<div class="agstat">${stat}</div>
+    <div class="agtabs"><div class="seg" id="agSeg">${[['overview','Overview'],['rules','Rules'],['alerts','Alerts'+(nA?' ('+nA+')':'')]].map(([k,l])=>`<button data-agt="${k}" class="${agTab===k?'on':''}">${l}</button>`).join('')}</div>
+    ${agTab==='overview'?`<input class="tin" id="agQ" placeholder="Find a chat..." value="${esc(agQ)}">`:''}</div>
+    <div id="agBody"></div>`;
+  agBody();
+}
+function agBody(){
+  const b=$('agBody'); if(!b)return;
+  b.innerHTML=agTab==='rules'?agRulesHTML():agTab==='alerts'?agAlertsHTML():agOverviewHTML();
+}
+function agOverviewHTML(){
+  const cats=agCats(), all=Object.entries(agent.chats||{}).filter(([,c])=>c&&typeof c==='object');
+  if(!all.length)return '<div class="empty">No chats here yet. After the agent\'s first run, every Claude chat shows up here, sorted into the categories on the Rules tab.</div>';
+  const q=agQ.trim().toLowerCase();
+  const rows=all.map(([id,c])=>({id,c,cat:agCatOf(id,c,cats)})).filter(x=>!q||[x.c.title,x.c.state,x.c.next,x.c.needs].join(' ').toLowerCase().includes(q));
+  const n={}; rows.forEach(x=>n[x.cat]=(n[x.cat]||0)+1);
+  const chips=`<div class="agchips"><span class="chip ${agCat?'':'on'}" data-agc="">Main view</span>${cats.map(c=>`<span class="chip ${agCat===c.id?'on':''} ${c.show?'':'off'}" data-agc="${esc(c.id)}" style="--c:${esc(c.color)}" title="${esc(c.test)}">${esc(c.label)}<span class="n">${n[c.id]||0}</span></span>`).join('')}</div>`;
+  const shown=cats.filter(c=>agCat?c.id===agCat:(c.show||q));
+  const secs=shown.map(c=>{
+    const it=rows.filter(x=>x.cat===c.id).sort((a,b)=>(+b.c.updated||0)-(+a.c.updated||0)); if(!it.length)return '';
+    return `<section class="agsec" style="--c:${esc(c.color)}"><h3>${esc(c.label)}<span class="n">${it.length}</span></h3>${it.map(x=>agRow(x,cats)).join('')}</section>`;
+  }).join('');
+  const hid=agCat?'':cats.filter(c=>!c.show&&n[c.id]).map(c=>`${esc(c.label)} (${n[c.id]})`).join(', ');
+  return chips+(secs||'<div class="empty">Nothing in this view.</div>')+(hid&&!q?`<div class="agx">Kept out of the main view: ${hid}. Tap a category above to see it.</div>`:'');
+}
+function agRow(x,cats){
+  const c=x.c, o=(agent.overrides||{})[x.id]||{}, p=c.project&&projects[c.project];
+  const link=claudeAnchor(c.desk,c.web,'btn','✦ Open chat');
+  return `<div class="agr" data-chat="${esc(x.id)}" style="--c:${esc((cats.find(k=>k.id===x.cat)||{}).color||'')}">
+    <div class="agt"><b>${esc(c.title||x.id)}</b>${c.src?`<span class="bdg">${esc(c.src)}</span>`:''}<small>${esc(ago(+c.updated))}</small></div>
+    ${c.needs?`<div class="agn">⚑ ${esc(c.needs)}</div>`:''}
+    ${c.state?`<div class="ags">${esc(c.state)}</div>`:''}
+    ${c.next?`<div class="agx">Next: ${esc(c.next)}</div>`:''}
+    <div class="aga">${link}${p?`<button class="btn" data-agp="${esc(c.project)}">${esc(p.name||'Project')}</button>`:''}
+      <select data-ago="cat" title="Move this chat to another category. Your choice wins over the agent's."><option value="">Category: agent decides${o.cat?'':' ('+esc((cats.find(k=>k.id===x.cat)||{}).label||'')+')'}</option>${cats.map(k=>`<option value="${esc(k.id)}" ${o.cat===k.id?'selected':''}>${esc(k.label)}</option>`).join('')}</select>
+      <label title="No WhatsApp alerts about this chat"><input type="checkbox" data-ago="mute" ${o.mute?'checked':''}> Mute alerts</label></div>
+  </div>`;
+}
+function agRulesHTML(){
+  if(!agDraft){agDraft=JSON.parse(JSON.stringify(agNorm(agent.rules)));agDirty=false;}
+  const r=agDraft, opt=(list,v)=>list.map(([k,l])=>`<option value="${k}" ${k===v?'selected':''}>${l}</option>`).join('');
+  const cats=`<section class="agc"><h3>Categories</h3><p>Every chat lands in one of these. The sentence is the test the agent applies. Untick "Main view" to keep a category out of the overview.</p>
+    ${r.categories.map((c,i)=>`<div class="agq agcat"><input type="color" value="${esc(c.color)}" data-p="categories.${i}.color"><input class="rowin" style="flex:0 1 150px" value="${esc(c.label)}" data-p="categories.${i}.label" placeholder="Name"><input class="rowin" value="${esc(c.test)}" data-p="categories.${i}.test" placeholder="When does a chat belong here?"><label class="sw"><input type="checkbox" ${c.show?'checked':''} data-p="categories.${i}.show"> Main view</label><button class="ux" data-agr="delCat" data-i="${i}" title="Delete this category">✕</button></div>`).join('')}
+    <button class="btn" data-agr="addCat">+ Add category</button></section>`;
+  const ags=agAgents(r).map(([id,a])=>{const P='agents.'+id+'.';return `<section class="agc">
+    <div class="agh"><label class="sw"><input type="checkbox" ${a.on?'checked':''} data-p="${P}on"> On</label><input class="rowin" value="${esc(a.name)}" data-p="${P}name" placeholder="Agent name"><button class="btn" data-agr="dupAgent" data-id="${esc(id)}" title="Make a new agent from this one">Duplicate</button><button class="btn danger" data-agr="delAgent" data-id="${esc(id)}">Delete</button></div>
+    <div class="two">
+      <label class="f"><span>Sender name on the message</span><input value="${esc(a.sender)}" data-p="${P}sender" placeholder="AAMM"></label>
+      <label class="f"><span>Daily run time (New York)</span><input type="time" value="${esc(a.time)}" data-p="${P}time"></label>
+      <label class="f"><span>WhatsApp sends</span><select data-p="${P}send">${opt(AG_SEND,a.send)}</select></label>
+      <label class="f"><span>Most items in one message</span><input type="number" min="1" max="20" value="${esc(a.max)}" data-p="${P}max"></label>
+    </div>
+    <label class="f"><span>What it watches</span><input value="${esc(a.scope)}" data-p="${P}scope"></label>
+    <div class="f"><span>Questions it asks. A yes makes an alert with that priority.</span>
+      ${a.questions.map((q,i)=>`<div class="agq"><input type="checkbox" ${q.on?'checked':''} data-p="${P}questions.${i}.on" title="On / off"><input class="rowin" value="${esc(q.q)}" data-p="${P}questions.${i}.q" placeholder="A yes-or-no question"><select data-p="${P}questions.${i}.pri">${opt(AG_PRI,q.pri)}</select><button class="ux" data-agr="delQ" data-id="${esc(id)}" data-i="${i}" title="Delete this question">✕</button></div>`).join('')}
+      <div><button class="btn" data-agr="addQ" data-id="${esc(id)}">+ Add question</button></div></div>
+    <label class="f"><span>Message layout, top to bottom (one line per part)</span><textarea data-p="${P}format">${esc(a.format)}</textarea></label>
+    <label class="f"><span>Other instructions</span><textarea data-p="${P}notes" style="min-height:60px">${esc(a.notes)}</textarea></label>
+  </section>`;}).join('');
+  return cats+ags+`<div class="agsave ${agDirty?'dirty':''}" id="agSave"><button class="btn primary" data-agr="save">Save rules</button><button class="btn" data-agr="revert">Undo changes</button><button class="btn" data-agr="defaults">Load defaults</button><span>${agDirty?'Unsaved changes':'The agent reads these at the start of every run.'}</span></div>`;
+}
+function agAlertsHTML(){
+  const al=Object.entries(agent.alerts||{}).filter(([,a])=>a&&typeof a==='object').sort((a,b)=>(+b[1].ts||0)-(+a[1].ts||0)).slice(0,80);
+  if(!al.length)return '<div class="empty">No messages sent yet. Every WhatsApp the agents send is listed here, so you can mark it Useful or Not useful. The agents read your marks before the next run.</div>';
+  return '<div class="agx" style="margin-bottom:6px">Mark a message and say why. The agents read the marks and adjust what they send.</div>'+al.map(([id,a])=>{
+    const c=a.chat&&(agent.chats||{})[a.chat];
+    return `<div class="agal" data-alert="${esc(id)}"><div class="agt"><span class="bdg" style="--c:var(--accent)">${esc(a.sender||a.agent||'Agent')}</span>${a.pri?`<span class="bdg">${esc(a.pri)}</span>`:''}<small>${esc(a.ts?new Date(+a.ts).toLocaleString():'')}${a.sent===false?' · not sent, AAMM only':''}</small></div>
+      <p>${esc(a.text)}</p>${a.rule?`<div class="agx">Because: ${esc(a.rule)}</div>`:''}
+      <div class="aga">${c?claudeAnchor(c.desk,c.web,'btn','✦ '+esc(c.title||'Open chat')):''}<button class="btn ${a.fb==='good'?'on':''}" data-agf="good">👍 Useful</button><button class="btn ${a.fb==='bad'?'on':''}" data-agf="bad">👎 Not useful</button><input class="rowin" style="flex:1;min-width:160px" data-agf="note" value="${esc(a.fbNote||'')}" placeholder="Why? (the agent reads this)"></div></div>`;
+  }).join('');
+}
+function agSet(path,val){const ks=path.split('.');let o=agDraft;for(let i=0;i<ks.length-1;i++){o=o[ks[i]];if(o==null)return;}o[ks[ks.length-1]]=val;}
+function agMark(){agDirty=true;const s=$('agSave');if(s&&!s.classList.contains('dirty')){s.classList.add('dirty');s.querySelector('span').textContent='Unsaved changes';}}
+function agWrite(path,val,okMsg){
+  if(!authed||!db){toast('Sign in first: this is saved in the cloud.');return Promise.resolve(false);}
+  return db.ref('aamm/agent/'+path).set(val).then(()=>{if(okMsg)toast(okMsg);return true;}).catch(e=>{toast('Save failed: '+e.message+(/permission/i.test(e.message)?' — the database rules must let your account write aamm/agent.':''),12000);return false;});
+}
+$('agentView').addEventListener('input',e=>{
+  const t=e.target;
+  if(t.id==='agQ'){agQ=t.value;agBody();return;}
+  if(t.dataset.p&&agDraft){agSet(t.dataset.p,t.type==='checkbox'?t.checked:t.type==='number'?Math.max(1,+t.value||1):t.value);agMark();}
+});
+$('agentView').addEventListener('change',e=>{
+  const t=e.target, row=t.closest('[data-chat]'), al=t.closest('[data-alert]');
+  if(t.dataset.p&&agDraft){agSet(t.dataset.p,t.type==='checkbox'?t.checked:t.type==='number'?Math.max(1,+t.value||1):t.value);agMark();return;}
+  if(row&&t.dataset.ago){
+    const id=row.dataset.chat, o=Object.assign({},(agent.overrides||{})[id]);
+    if(t.dataset.ago==='cat'){if(t.value)o.cat=t.value;else delete o.cat;} else {if(t.checked)o.mute=true;else delete o.mute;}
+    agent.overrides=agent.overrides||{}; if(Object.keys(o).length)agent.overrides[id]=o;else delete agent.overrides[id];
+    agWrite('overrides/'+id,Object.keys(o).length?o:null).then(()=>agBody());
+  }
+  if(al&&t.dataset.agf==='note')agWrite('alerts/'+al.dataset.alert+'/fbNote',t.value.trim()||null,'Noted for the agent');
+});
+$('agentView').addEventListener('click',e=>{
+  const t=e.target.closest('[data-agt],[data-agc],[data-agp],[data-agr],button[data-agf]'); if(!t)return;
+  if(t.dataset.agt){
+    if(agTab==='rules'&&agDirty&&t.dataset.agt!=='rules'&&!confirm('Leave without saving the rule changes?'))return;
+    if(t.dataset.agt!==agTab){agDraft=null;agDirty=false;} agTab=t.dataset.agt; renderAgent(); return;
+  }
+  if(t.dataset.agc!=null){agCat=t.dataset.agc;agBody();return;}
+  if(t.dataset.agp){openDlg(t.dataset.agp);return;}
+  if(t.dataset.agf){const al=t.closest('[data-alert]'),id=al.dataset.alert,cur=(agent.alerts[id]||{}).fb,v=cur===t.dataset.agf?null:t.dataset.agf; if(agent.alerts[id])agent.alerts[id].fb=v; agWrite('alerts/'+id+'/fb',v).then(()=>agBody()); return;}
+  const a=t.dataset.agr, r=agDraft; if(!a||!r)return;
+  const id=t.dataset.id, i=+t.dataset.i;
+  if(a==='save'){
+    const out=JSON.parse(JSON.stringify(r)); out.updated=Date.now();
+    agWrite('rules',out,'Rules saved. The agent reads them on its next run.').then(ok=>{if(ok){agent.rules=out;agDirty=false;agDraft=null;agBody();}}); return;
+  }
+  if(a==='revert'){agDraft=null;agDirty=false;agBody();return;}
+  if(a==='defaults'){if(!confirm('Replace everything on this tab with the default rules? Nothing is saved until you press Save rules.'))return;agDraft=agDefaults();}
+  else if(a==='addCat')r.categories.push({id:'c'+uid(),label:'New category',color:'#00c875',show:true,test:''});
+  else if(a==='delCat'){if(r.categories.length<2)return toast('Keep at least one category.');if(!confirm('Delete the category "'+r.categories[i].label+'"? Its chats go back to the agent to sort.'))return;r.categories.splice(i,1);}
+  else if(a==='addQ')r.agents[id].questions.push({id:'q'+uid(),on:true,pri:'normal',q:''});
+  else if(a==='delQ')r.agents[id].questions.splice(i,1);
+  else if(a==='dupAgent'){const n=JSON.parse(JSON.stringify(r.agents[id]));n.name=n.name+' copy';n.on=false;n.ord=Math.max(...Object.values(r.agents).map(x=>x.ord))+1;n.questions.forEach(q=>q.id='q'+uid());r.agents['a'+uid()]=n;}
+  else if(a==='delAgent'){if(Object.keys(r.agents).length<2)return toast('Keep at least one agent.');if(!confirm('Delete the agent "'+r.agents[id].name+'" and its rules?'))return;delete r.agents[id];}
+  agDirty=true; agBody();
+  if(a==='addQ'){const qs=$('agBody').querySelectorAll(`[data-p^="agents.${id}.questions."][data-p$=".q"]`);if(qs.length)qs[qs.length-1].focus();}
+});
 
 render();
 initFirebase();
